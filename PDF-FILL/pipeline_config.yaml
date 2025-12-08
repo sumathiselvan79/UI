@@ -1,0 +1,41 @@
+# Unified Pipeline Configuration
+
+# Repository Paths
+paths:
+  cidc_repo: "cidc"
+  cidc8_repo: "cidc-8"
+  output_base: "output"
+
+# Neo4j Configuration
+neo4j:
+  enabled: true
+  uri: "bolt://localhost:7687"
+  user: "neo4j"
+  password: "password123"
+
+# LLM Configuration (HuggingFace models)
+llm:
+  completion_model: "google/flan-t5-base"
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  device: "cpu"  # or "cuda" if GPU available
+  chunk_size: 500
+
+# Pipeline Settings
+pipeline:
+  auto_mode: false  # Set to true to skip interactive confirmations
+  generate_visualization: true  # Generate PNG visualization
+  save_intermediate_files: true  # Keep all intermediate outputs
+  # Note: Person name must be provided via --person argument
+
+# Field Mapping (PDF field names to Neo4j Person properties)
+field_mapping:
+  Name: "name"
+  Gender: "gender"
+  Address: "address"
+  City: "city"
+  State: "state"
+  Zip: "zip"
+  Phone: "phoneno"
+  Email: "mailid"
+  DOB: "dob"
+  Insurance: "insurance"

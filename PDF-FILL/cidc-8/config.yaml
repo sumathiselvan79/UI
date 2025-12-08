@@ -1,0 +1,9 @@
+chunk_size: 500
+device: cpu
+hf_completion_model: google/flan-t5-base
+hf_embedding_model: sentence-transformers/all-MiniLM-L6-v2
+neo4j:
+  password: password123
+  uri: bolt://localhost:7687
+  user: neo4j
+use_neo4j: true
