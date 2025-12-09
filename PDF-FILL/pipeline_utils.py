@@ -327,6 +327,22 @@ def check_neo4j_connection(config: Dict[str, Any]) -> bool:
         return False
 
 
+def get_neo4j_driver(uri: str, user: str, password: str):
+    """
+    Create and return a Neo4j driver instance.
+    
+    Args:
+        uri: Neo4j connection URI
+        user: Neo4j username
+        password: Neo4j password
+        
+    Returns:
+        Neo4j driver instance
+    """
+    from neo4j import GraphDatabase
+    return GraphDatabase.driver(uri, auth=(user, password))
+
+
 def save_json(data: Dict[str, Any], output_path: str, indent: int = 2):
     """
     Save dictionary to JSON file.

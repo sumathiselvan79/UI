@@ -93,6 +93,44 @@ class IntegratedPipeline:
             print("-"*70)
             png_path = self._generate_visualization(pdf_path, json_path)
         
+        # Step 2.5: Generate PDF Hash and Configure Field Mappings
+        pdf_hash = None
+        field_mappings = None
+        domain = None
+        
+        if neo4j_available:
+            try:
+                from pdf_hash_generator import generate_pdf_hash
+                from field_mapping_manager import get_or_create_field_mapping, get_person_properties_from_neo4j
+                from pipeline_utils import get_neo4j_driver
+                
+                print("\n" + "-"*70)
+                print("STEP 2.5: PDF Hash Generation & Field Mapping Configuration")
+                print("-"*70)
+                
+                # Generate PDF hash
+                pdf_hash = generate_pdf_hash(pdf_path, json_path)
+                print(f"[Info] PDF Hash: {pdf_hash[:16]}...")
+                
+                # Get Neo4j driver
+                driver = get_neo4j_driver(
+                    self.config['neo4j']['uri'],
+                    self.config['neo4j']['user'],
+                    self.config['neo4j']['password']
+                )
+                
+                # Get available person properties
+                neo4j_fields = get_person_properties_from_neo4j(driver)
+                print(f"[Info] Available Neo4j fields: {', '.join(neo4j_fields[:5])}...")
+                
+                # Domain will be extracted from RAG pipeline output later
+                # For now, use a placeholder
+                domain = "unknown"
+                
+            except Exception as e:
+                print(f"[Warning] Hash generation failed: {e}")
+                print("[Info] Continuing without hash-based mapping...")
+        
         # Step 3: Run domain RAG pipeline (CIDC-8)
         person_data = {}
         if neo4j_available and person_name:
@@ -100,6 +138,39 @@ class IntegratedPipeline:
             print("STEP 3: Running Domain RAG Pipeline (CIDC-8)")
             print("-"*70)
             person_data = self._run_rag_pipeline(pdf_path, json_path, person_name, auto_mode)
+            
+            # Extract domain from RAG output
+            if 'domain' in person_data:
+                domain = person_data['domain']
+                print(f"[Info] Domain extracted from RAG: {domain}")
+            
+            # Now configure field mappings with domain
+            if pdf_hash and domain and domain != "unknown":
+                try:
+                    driver = get_neo4j_driver(
+                        self.config['neo4j']['uri'],
+                        self.config['neo4j']['user'],
+                        self.config['neo4j']['password']
+                    )
+                    
+                    json_data = load_json(json_path)
+                    field_mappings = get_or_create_field_mapping(
+                        driver,
+                        pdf_hash,
+                        pdf_path,
+                        json_data,
+                        neo4j_fields,
+                        domain,
+                        auto_mode
+                    )
+                    
+                    # Store field mappings for use in mapping step
+                    self.field_mappings = field_mappings
+                    
+                    driver.close()
+                except Exception as e:
+                    print(f"[Warning] Field mapping configuration failed: {e}")
+                    
         else:
             if not person_name:
                 print("\n[Warning] No person name provided. Skipping data extraction.")
@@ -300,20 +371,30 @@ class IntegratedPipeline:
     
     def _parse_rag_output(self, output: str, person_name: str) -> Dict[str, Any]:
         """
-        Parse RAG pipeline output to extract person data.
+        Parse RAG pipeline output to extract person data and domain.
         
         Args:
             output: Standard output from RAG pipeline
             person_name: Person name that was queried
             
         Returns:
-            Dictionary of field name to value mappings
+            Dictionary of field name to value mappings (including 'domain')
         """
         person_data = {}
         
         try:
-            # Look for the section with confirmed field values
+            # Look for domain in output
             lines = output.split('\n')
+            for line in lines:
+                if "Inferred domain:" in line or "confirmed as" in line:
+                    # Extract domain from lines like: "Inferred domain: 'healthcare'"
+                    if "'" in line:
+                        parts = line.split("'")
+                        if len(parts) >= 2:
+                            person_data['domain'] = parts[1]
+                            break
+            
+            # Look for the section with confirmed field values
             in_data_section = False
             
             for line in lines:
@@ -336,6 +417,8 @@ class IntegratedPipeline:
                         break
             
             print(f"[Info] Extracted {len(person_data)} field values from RAG output")
+            if 'domain' in person_data:
+                print(f"[Info] Domain: {person_data['domain']}")
             
         except Exception as e:
             print(f"[Warning] Error parsing RAG output: {e}")
