@@ -420,7 +420,7 @@ class IntegratedPipeline:
                         widget.field_value = str(value)
                         widget.update()
                         filled_count += 1
-                        print(f"  ✓ Filled '{field_name}' = '{value}'")
+                        print(f"  [OK] Filled '{field_name}' = '{value}'")
             
             # Save filled PDF
             output_pdf = self.output_dir / f"{Path(pdf_path).stem}_FILLED.pdf"

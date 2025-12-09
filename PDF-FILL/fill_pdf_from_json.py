@@ -68,7 +68,7 @@ def fill_pdf_from_enriched_json(pdf_path: str, enriched_json_path: str, output_p
                 widget.update()
                 
                 filled_count += 1
-                print(f"  ✓ Filled '{field_name}' = '{value}'")
+                print(f"  [OK] Filled '{field_name}' = '{value}'")
     
     print(f"\n[Success] Filled {filled_count} fields in the PDF")
     
