@@ -36,6 +36,12 @@ def check_existing_configuration(driver: Driver, hash_key: str) -> Optional[Dict
         
         config = dict(record['config'])
         
+        # Parse JSON strings back to dictionaries
+        if 'field_mappings_json' in config:
+            config['field_mappings'] = json.loads(config['field_mappings_json'])
+        if 'neo4j_fields_json' in config:
+            config['neo4j_fields'] = json.loads(config['neo4j_fields_json'])
+        
         # Only return if configuration has been used >= 3 times
         if config.get('configuration_count', 0) >= 3:
             return config
@@ -80,14 +86,14 @@ def save_configuration(
                 MATCH (config:PDFConfiguration {hash_key: $hash_key})
                 SET config.configuration_count = config.configuration_count + 1,
                     config.last_used = datetime($now),
-                    config.field_mappings = $mappings,
-                    config.neo4j_fields = $fields
+                    config.field_mappings_json = $mappings_json,
+                    config.neo4j_fields_json = $fields_json
                 RETURN config
                 """,
                 hash_key=hash_key,
                 now=datetime.now().isoformat(),
-                mappings=field_mappings,
-                fields=neo4j_fields
+                mappings_json=json.dumps(field_mappings),
+                fields_json=json.dumps(neo4j_fields)
             )
             
             count = existing['config']['configuration_count'] + 1
@@ -105,8 +111,8 @@ def save_configuration(
                     configuration_count: 1,
                     created_at: datetime($now),
                     last_used: datetime($now),
-                    field_mappings: $mappings,
-                    neo4j_fields: $fields,
+                    field_mappings_json: $mappings_json,
+                    neo4j_fields_json: $fields_json,
                     auto_mapping_enabled: false
                 })
                 RETURN config
@@ -116,8 +122,8 @@ def save_configuration(
                 domain=domain,
                 field_count=field_count,
                 now=datetime.now().isoformat(),
-                mappings=field_mappings,
-                fields=neo4j_fields
+                mappings_json=json.dumps(field_mappings),
+                fields_json=json.dumps(neo4j_fields)
             )
             
             print(f"[Info] Created new configuration (count: 1/3)")
