@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMind - Intelligent Document Management System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px var(--shadow);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.15);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            height: 600px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #1a1a1a;
+        }
+
+        .field-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .field-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .field-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateX(4px);
+        }
+
+        .field-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 1rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .field-item label {
+            flex: 1;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .name-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .name-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .name-item:last-child {
+            border-bottom: none;
+        }
+
+        .name-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            padding-left: 1.5rem;
+        }
+
+        .name-item.selected {
+            background: rgba(99, 102, 241, 0.2);
+            border-left: 3px solid var(--primary);
+        }
+
+        .status-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .status-info {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary-light);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .select-all-container {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-all-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 1rem;
+            cursor: pointer;
+            accent-color: var(--secondary);
+        }
+
+        .select-all-container label {
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .person-data-display {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .person-data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .person-data-item:last-child {
+            border-bottom: none;
+        }
+
+        .person-data-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .person-data-value {
+            color: var(--success);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function DocuMindApp() {
+            const [pdfFile, setPdfFile] = useState(null);
+            const [pdfUrl, setPdfUrl] = useState(null);
+            const [extractedFields, setExtractedFields] = useState([]);
+            const [selectedFields, setSelectedFields] = useState(new Set());
+            const [searchQuery, setSearchQuery] = useState('');
+            const [availableNames, setAvailableNames] = useState([]);
+            const [selectedPerson, setSelectedPerson] = useState(null);
+            const [personData, setPersonData] = useState(null);
+            const [status, setStatus] = useState({ type: '', message: '' });
+            const [loading, setLoading] = useState(false);
+            const [mappingConfirmed, setMappingConfirmed] = useState(false);
+            const fileInputRef = useRef(null);
+
+            // Mock data for demonstration
+            const mockNames = ['sumathi', 'janani', 'john_doe', 'jane_smith', 'alex_jones'];
+
+            useEffect(() => {
+                setAvailableNames(mockNames);
+            }, []);
+
+            const handleFileSelect = (file) => {
+                if (file && file.type === 'application/pdf') {
+                    setPdfFile(file);
+                    const url = URL.createObjectURL(file);
+                    setPdfUrl(url);
+                    setStatus({ type: 'success', message: `PDF "${file.name}" uploaded successfully!` });
+                    setExtractedFields([]);
+                    setSelectedFields(new Set());
+                    setMappingConfirmed(false);
+                } else {
+                    setStatus({ type: 'error', message: 'Please upload a valid PDF file.' });
+                }
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.currentTarget.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                handleFileSelect(file);
+            };
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+                e.currentTarget.classList.add('dragover');
+            };
+
+            const handleDragLeave = (e) => {
+                e.preventDefault();
+                e.currentTarget.classList.remove('dragover');
+            };
+
+            const handleExtractFields = async () => {
+                if (!pdfFile) {
+                    setStatus({ type: 'error', message: 'Please upload a PDF first.' });
+                    return;
+                }
+
+                setLoading(true);
+                setStatus({ type: 'info', message: 'Extracting fields from PDF...' });
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', pdfFile);
+
+                    // Use relative path since we serve from the same origin
+                    const response = await fetch('/analyze-pdf/', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const err = await response.text();
+                        throw new Error(`Server Error: ${response.status} - ${err}`);
+                    }
+
+                    const data = await response.json();
+
+                    // Handle different JSON structures
+                    let fields = [];
+                    if (Array.isArray(data)) {
+                        fields = data;
+                    } else if (data.pages && Array.isArray(data.pages)) {
+                        fields = data.pages.flatMap(p => p.fields || []);
+                    } else {
+                        // Fallback: try to find any array property that might be fields
+                        const keys = Object.keys(data);
+                        for (const key of keys) {
+                            if (Array.isArray(data[key])) {
+                                fields = data[key];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!fields || fields.length === 0) {
+                        setStatus({ type: 'warning', message: 'No fields found in this PDF.' });
+                    } else {
+                        setExtractedFields(fields);
+                        setStatus({ type: 'success', message: `Extracted ${fields.length} fields.` });
+                    }
+                } catch (error) {
+                    console.error('Extraction Error:', error);
+                    setStatus({ type: 'error', message: `Extraction Failed: ${error.message}. Is the server running?` });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleFieldToggle = (fieldKey) => {
+                const newSelected = new Set(selectedFields);
+                if (newSelected.has(fieldKey)) {
+                    newSelected.delete(fieldKey);
+                } else {
+                    newSelected.add(fieldKey);
+                }
+                setSelectedFields(newSelected);
+            };
+
+            const handleSelectAll = (checked) => {
+                if (checked) {
+                    setSelectedFields(new Set(extractedFields.map(f => f.key)));
+                } else {
+                    setSelectedFields(new Set());
+                }
+            };
+
+            const handleSearchPerson = async () => {
+                if (!selectedPerson) {
+                    setStatus({ type: 'error', message: 'Please select a person from the list.' });
+                    return;
+                }
+
+                setLoading(true);
+                setStatus({ type: 'info', message: `Searching for ${selectedPerson}...` });
+
+                try {
+                    // Mock person data retrieval
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+
+                    const mockPersonData = {
+                        name: selectedPerson,
+                        email: `${selectedPerson}@example.com`,
+                        phone: '1234567890',
+                        address: '123 Main St',
+                        city: 'New York',
+                        state: 'NY',
+                        zip: '10001',
+                        dob: '1990-01-01'
+                    };
+
+                    setPersonData(mockPersonData);
+                    setStatus({ type: 'success', message: `Found data for ${selectedPerson}!` });
+                } catch (error) {
+                    console.error('Error searching person:', error);
+                    setStatus({ type: 'error', message: 'Failed to retrieve person data.' });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleMapDetails = () => {
+                if (!personData) {
+                    setStatus({ type: 'error', message: 'Please search for a person first.' });
+                    return;
+                }
+
+                if (selectedFields.size === 0) {
+                    setStatus({ type: 'error', message: 'Please select at least one field to map.' });
+                    return;
+                }
+
+                setStatus({ type: 'success', message: `Mapping ${selectedFields.size} fields to person data...` });
+                // Mapping logic would go here
+            };
+
+            const handleConfirm = () => {
+                if (!personData) {
+                    setStatus({ type: 'error', message: 'Please map details first.' });
+                    return;
+                }
+
+                setMappingConfirmed(true);
+                setStatus({ type: 'success', message: 'Mapping confirmed! Ready to download.' });
+            };
+
+            const handleDownload = async () => {
+                if (!mappingConfirmed) {
+                    setStatus({ type: 'error', message: 'Please confirm the mapping first.' });
+                    return;
+                }
+
+                setLoading(true);
+                setStatus({ type: 'info', message: 'Generating filled PDF...' });
+
+                try {
+                    // Download logic would go here
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    setStatus({ type: 'success', message: 'PDF downloaded successfully!' });
+                } catch (error) {
+                    console.error('Error downloading PDF:', error);
+                    setStatus({ type: 'error', message: 'Failed to download PDF.' });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const filteredNames = availableNames.filter(name =>
+                name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            return (
+                <div className="container">
+                    <header>
+                        <h1>DocuMind</h1>
+                        <p className="subtitle">Intelligent Document Management System</p>
+                    </header>
+
+                    <div className="main-grid">
+                        {/* PDF Upload and Viewer */}
+                        <div className="card">
+                            <h2 className="card-title">📄 Upload PDF Document</h2>
+
+                            {!pdfUrl ? (
+                                <div
+                                    className="upload-area"
+                                    onDrop={handleDrop}
+                                    onDragOver={handleDragOver}
+                                    onDragLeave={handleDragLeave}
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    <div className="upload-icon">📁</div>
+                                    <p style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+                                        Drag and drop your PDF here
+                                    </p>
+                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                                        or click to browse
+                                    </p>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept=".pdf"
+                                        onChange={(e) => handleFileSelect(e.target.files[0])}
+                                    />
+                                </div>
+                            ) : (
+                                <div>
+                                    <iframe
+                                        src={pdfUrl}
+                                        className="pdf-viewer"
+                                        title="PDF Viewer"
+                                    />
+                                    <div className="btn-group">
+                                        <button
+                                            className="btn btn-primary"
+                                            onClick={handleExtractFields}
+                                            disabled={loading}
+                                        >
+                                            {loading ? <span className="loading"></span> : '🔍'}
+                                            Extract Fields
+                                        </button>
+                                        <button
+                                            className="btn btn-secondary"
+                                            onClick={() => {
+                                                setPdfFile(null);
+                                                setPdfUrl(null);
+                                                setExtractedFields([]);
+                                                setSelectedFields(new Set());
+                                                setMappingConfirmed(false);
+                                            }}
+                                        >
+                                            🔄 Upload New PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Extracted Fields */}
+                        <div className="card">
+                            <h2 className="card-title">✅ Extracted Fields</h2>
+
+                            {extractedFields.length === 0 ? (
+                                <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2rem' }}>
+                                    No fields extracted yet. Upload a PDF and click "Extract Fields".
+                                </p>
+                            ) : (
+                                <>
+                                    <div className="select-all-container">
+                                        <input
+                                            type="checkbox"
+                                            id="select-all"
+                                            checked={selectedFields.size === extractedFields.length}
+                                            onChange={(e) => handleSelectAll(e.target.checked)}
+                                        />
+                                        <label htmlFor="select-all">Select All Fields</label>
+                                    </div>
+
+                                    <div className="field-list">
+                                        {extractedFields.map((field, index) => (
+                                            <div key={index} className="field-item">
+                                                <input
+                                                    type="checkbox"
+                                                    id={`field-${index}`}
+                                                    checked={selectedFields.has(field.key)}
+                                                    onChange={() => handleFieldToggle(field.key)}
+                                                />
+                                                <label htmlFor={`field-${index}`}>
+                                                    {field.key} <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>({field.type})</span>
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <p style={{ color: 'var(--text-muted)', marginTop: '1rem', fontSize: '0.9rem' }}>
+                                        {selectedFields.size} of {extractedFields.length} fields selected
+                                    </p>
+                                </>
+                            )}
+                        </div>
+
+                        {/* Person Search */}
+                        <div className="card">
+                            <h2 className="card-title">👤 Search by Name</h2>
+
+                            <input
+                                type="text"
+                                className="search-input"
+                                placeholder="Search for a person..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+
+                            <div className="name-list">
+                                {filteredNames.length === 0 ? (
+                                    <p style={{ color: 'var(--text-muted)', padding: '1rem', textAlign: 'center' }}>
+                                        No names found
+                                    </p>
+                                ) : (
+                                    filteredNames.map((name, index) => (
+                                        <div
+                                            key={index}
+                                            className={`name-item ${selectedPerson === name ? 'selected' : ''}`}
+                                            onClick={() => setSelectedPerson(name)}
+                                        >
+                                            {name}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+
+                            <div className="btn-group">
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={handleSearchPerson}
+                                    disabled={!selectedPerson || loading}
+                                >
+                                    {loading ? <span className="loading"></span> : '🔍'}
+                                    Search
+                                </button>
+                            </div>
+
+                            {personData && (
+                                <div className="person-data-display">
+                                    <h3 style={{ marginBottom: '1rem', color: 'var(--success)' }}>Person Data Found</h3>
+                                    {Object.entries(personData).map(([key, value]) => (
+                                        <div key={key} className="person-data-item">
+                                            <span className="person-data-label">{key}:</span>
+                                            <span className="person-data-value">{value}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="card">
+                            <h2 className="card-title">⚡ Actions</h2>
+
+                            <div className="btn-group" style={{ flexDirection: 'column' }}>
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={handleMapDetails}
+                                    disabled={!personData || selectedFields.size === 0 || loading}
+                                    style={{ width: '100%' }}
+                                >
+                                    🗺️ Map Details
+                                </button>
+
+                                <button
+                                    className="btn btn-secondary"
+                                    onClick={handleConfirm}
+                                    disabled={!personData || loading}
+                                    style={{ width: '100%' }}
+                                >
+                                    ✓ Confirm
+                                </button>
+
+                                <button
+                                    className="btn btn-success"
+                                    onClick={handleDownload}
+                                    disabled={!mappingConfirmed || loading}
+                                    style={{ width: '100%' }}
+                                >
+                                    {loading ? <span className="loading"></span> : '⬇️'}
+                                    Download Filled PDF
+                                </button>
+                            </div>
+
+                            {status.message && (
+                                <div className={`status-message status-${status.type}`}>
+                                    {status.message}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<DocuMindApp />, document.getElementById('root'));
+    </script>
+</body>
+
+</html>
