@@ -642,16 +642,60 @@
                     return;
                 }
 
+                if (!pdfFile) {
+                    setStatus({ type: 'error', message: 'No PDF file selected.' });
+                    return;
+                }
+
                 setLoading(true);
                 setStatus({ type: 'info', message: 'Generating filled PDF...' });
 
                 try {
-                    // Download logic would go here
-                    await new Promise(resolve => setTimeout(resolve, 1500));
-                    setStatus({ type: 'success', message: 'PDF downloaded successfully!' });
+                    // Build the data to send to fill-pdf endpoint
+                    const fillData = {};
+                    
+                    // Map selected fields to person data
+                    selectedFields.forEach(fieldKey => {
+                        // Create a mapping from field key to person data
+                        // This is a simple approach - map field names to corresponding person data
+                        if (personData) {
+                            fillData[fieldKey] = personData[fieldKey.toLowerCase()] || 
+                                               personData.name || 
+                                               `Sample ${fieldKey}`;
+                        }
+                    });
+
+                    const formData = new FormData();
+                    formData.append('file', pdfFile);
+                    formData.append('data', JSON.stringify(fillData));
+
+                    const response = await fetch('/fill-pdf/', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const err = await response.text();
+                        throw new Error(`Server Error: ${response.status} - ${err}`);
+                    }
+
+                    // Get the filled PDF
+                    const blob = await response.blob();
+                    
+                    // Create download link
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `filled_${pdfFile.name}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    setStatus({ type: 'success', message: 'PDF filled and downloaded successfully!' });
                 } catch (error) {
                     console.error('Error downloading PDF:', error);
-                    setStatus({ type: 'error', message: 'Failed to download PDF.' });
+                    setStatus({ type: 'error', message: `Failed to download PDF: ${error.message}` });
                 } finally {
                     setLoading(false);
                 }

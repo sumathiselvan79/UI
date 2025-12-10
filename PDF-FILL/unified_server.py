@@ -49,7 +49,8 @@ app.add_middleware(
 TEMP_DIR = Path("temp_api_files")
 TEMP_DIR.mkdir(exist_ok=True)
 
-UI_FILE = Path("UI") / "documind-ui.html"
+# UI file is in parent directory
+UI_FILE = Path(__file__).parent.parent / "UI" / "documind-ui.html"
 
 def cleanup_file(path: Path):
     """Background task to remove temporary files."""
@@ -149,18 +150,21 @@ async def fill_pdf(
             content = await file.read()
             buffer.write(content)
         
-        # Fill form
-        filler = PDFFormFiller(str(pdf_path))
+        # First extract fields to get the JSON structure
+        extractor = PDFFieldExtractor(str(pdf_path))
+        fields_json = extractor.extract_fields()
+        
+        # Fill form with the provided data
+        filler = PDFFormFiller(str(pdf_path), fields_json)
         filled_path = TEMP_DIR / f"filled_{uuid.uuid4()}.pdf"
-        filler.fill_form(fill_data, str(filled_path))
+        filler.fill_form(str(filled_path))
         
         print(f"[API] Created filled PDF at {filled_path}")
         
-        # Return filled PDF
-        async def cleanup_after_send():
-            if background_tasks:
-                background_tasks.add_task(cleanup_file, pdf_path)
-                background_tasks.add_task(cleanup_file, filled_path)
+        # Schedule cleanup
+        if background_tasks:
+            background_tasks.add_task(cleanup_file, pdf_path)
+            background_tasks.add_task(cleanup_file, filled_path)
         
         return FileResponse(str(filled_path), media_type="application/pdf", filename="filled_form.pdf")
     
